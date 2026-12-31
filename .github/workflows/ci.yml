@@ -30,3 +30,15 @@ jobs:
         run: |
           psql postgresql://postgres:isolated-ci@127.0.0.1/ani_ci -c "CREATE ROLE ani LOGIN PASSWORD 'fixture'; GRANT CREATE ON SCHEMA public TO ani;"
           DATABASE_URL=postgresql+psycopg://ani:fixture@127.0.0.1/ani_ci make integration
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.4
+      - run: |
+          terraform -chdir=infra/dev fmt -check
+          terraform -chdir=infra/dev init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=infra/dev validate

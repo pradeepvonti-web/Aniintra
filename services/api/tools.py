@@ -6,10 +6,11 @@ import os
 import secrets
 from decimal import Decimal
 from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import select
 
-from .main import Entry, Pet, emit, hashstr, seed, uid
+from .main import Entry, Pet, emit, hashstr, seed
 from .store import connect, events, imports, ledger, migrate, pets, scope
 
 
@@ -26,6 +27,7 @@ def import_snapshot(db, tenant, snapshot, apply=False):
         raise ValueError("Missing animals")
     digest = hashstr(json.dumps(rows, sort_keys=True, default=str))
     counts = {"pets": len(rows), "records": 0, "spent": 0, "planned": 0, "claims": 0}
+    counts.update(revision=snapshot.get("rev"), digest=digest, animals=[], duplicates=0)
     with db.begin() as c:
         scope(c, tenant)
         previous = c.execute(select(imports).where(imports.c.tenant == tenant)).mappings().first()
@@ -33,7 +35,7 @@ def import_snapshot(db, tenant, snapshot, apply=False):
             if previous.id != digest:
                 raise ValueError("Changed snapshot requires manual reconciliation")
             return {**previous.report, "status": "already imported"}
-        for p in rows:
+        for index, p in enumerate(rows):
             info = Pet(
                 name=p["name"],
                 age=p["age"],
@@ -41,7 +43,18 @@ def import_snapshot(db, tenant, snapshot, apply=False):
                 breed=p.get("breed", "Unknown"),
                 cap=cents(p.get("limit", 0)),
             )
-            key = uid()
+            key = str(uuid5(NAMESPACE_URL, f"vetora/{tenant}/{digest}/{index}"))
+            pet_report = {
+                "index": index,
+                "id": key,
+                "categories": {},
+                "rows": [],
+                "planned": 0,
+                "spent": 0,
+                "claims": 0,
+            }
+            counts["animals"].append(pet_report)
+            seen = set()
             if apply:
                 c.execute(pets.insert().values(tenant=tenant, id=key, **info.model_dump()))
                 emit(c, tenant, "pet.created", key)
@@ -53,8 +66,14 @@ def import_snapshot(db, tenant, snapshot, apply=False):
                 claim = e.kind == "Claim follow-up"
                 counts["records"] += 1
                 counts["claims" if claim else "spent" if done else "planned"] += e.cents
+                eid = str(uuid5(NAMESPACE_URL, f"{key}/{j}"))
+                fingerprint = hashstr(json.dumps(r, sort_keys=True, default=str))
+                counts["duplicates"] += int(fingerprint in seen)
+                seen.add(fingerprint)
+                pet_report["rows"].append({"ordinal": j, "id": eid, "digest": fingerprint})
+                pet_report["categories"][e.kind] = pet_report["categories"].get(e.kind, 0) + 1
+                pet_report["claims" if claim else "spent" if done else "planned"] += e.cents
                 if apply:
-                    eid = uid()
                     c.execute(
                         events.insert().values(
                             tenant=tenant,

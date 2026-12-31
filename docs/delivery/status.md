@@ -1,14 +1,14 @@
-# Aniintra delivery
+# Delivery board
 
-Baseline: newly initialized GitHub repository. No inherited CI, deployment or customer data. Existing Vetora service remains unchanged. Evidence below is local and synthetic.
+Scope is local development with fictional records. No live Vetora changes, deployment or real customer migration.
 
 | Ticket | Dependency | Owner | Paths | State | Evidence | Next |
 |---|---|---|---|---|---|---|
-| M0.1 | Guide | Integration | Makefile, manifests, packages/contracts | verified-local | Locked bootstrap, API contract, Ruff, strict TS, Next build | Generate client and expand schema governance |
-| M0.2 | M0.1 | Platform | docs, scripts, CI | review | Threat model, ADR, local browser harness | Verify hosted CI and dependency policy |
-| M1.1 | M0.1 | Identity | services/api/store.py, tests/test_pg.py | verified-local | Isolated SQLite test and PostgreSQL 16 row policy exercised | OIDC, session revocation, caregiver invitations, audit |
-| M1.2 | M1.1 | Experience | apps/web, services/api/main.py | verified-local | Browser sign-in, save, reload, delivery, export. API replay posts once | Full record editing, cap reconciliation, accessible mobile controls |
-| M1.3 | M1.1 | Data | services/api/tools.py, tests/test_import.py | verified-local | Dry run, repeat import, duplicate rows, invalid amount rollback | Per-row mapping, restore and actual migration review |
-| M2 | M1 data contracts | Data | data, infra | proposed | Transactional outbox references only | Define versioned event schemas, relay, Delta tests |
+| M0 | Guide | Platform | Makefile, .github | verified-local | Locked build, OpenAPI drift, lint, TypeScript | Dependency and license review |
+| M1.1 | M0 | Identity | services/api, tests/test_family.py, tests/test_pg.py | verified-local | New accounts, scoped invitations, expiry, session revocation, signed token verification, denial audit and PostgreSQL isolation | Hosted identity and key rotation |
+| M1.2 | M1.1 | Experience | apps/web, scripts/browser.py | verified-local | Profile and task edits, calendar, budget, reload, $48 delivery and JSON export in Chromium. API conflict and exact ledger replay tests | Accessibility review and broader device coverage |
+| M1.3 | M1.1 | Migration | services/api/tools.py, tests/test_import.py | verified-local | Stable row mapping, duplicate rows, bad amount rollback, SQLite backup and restore plus repeat import | Review real source versions, mismatch resolution and supervised cutover |
+| M2.1 | M1 | Data | data/aniintra/src, tests/test_lake.py | verified-local | Outbox to checksummed files, local Delta refresh, corrections, conflicts, replay and suppression | Managed incremental ingestion, quarantine storage and erasure |
+| M2.2 | M2.1 | Platform | infra/dev, data/aniintra/databricks.yml | building | Terraform init and fmt, local HCL and YAML parsing, synthetic job source | Validate with authorized Azure and Databricks dev identities, test grants, withdrawal, restore and reconcile |
 
-Do not treat this slice as production-ready. Local sign-in keys are fixtures. Live care, clinical decisions, cloud synchronization, reminders, orders, and billing remain off. TestClient may warn about the pending httpx transition. Evaluate migration before the next dependency refresh.
+Run make bootstrap, make smoke, make lake-demo and make integration with a dedicated PostgreSQL ani_ci database as described in README. See the data runbook for deployment boundaries. Do not enable research, real clinical care, billing or external orders.

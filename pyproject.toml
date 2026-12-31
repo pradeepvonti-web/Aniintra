@@ -2,12 +2,23 @@
 name="aniintra"
 version="0.1.0"
 requires-python=">=3.12,<3.13"
-dependencies=["fastapi","uvicorn","sqlalchemy","psycopg[binary]","alembic"]
+dependencies=[
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy",
+    "psycopg[binary]",
+    "alembic",
+    "pyjwt[crypto]>=2.10",
+]
 [dependency-groups]
 dev=[
+    "deltalake>=1.8.0",
     "httpx",
     "playwright>=1.66.1",
+    "pyarrow>=27.0.0",
     "pytest",
+    "python-hcl2>=8.4.0",
+    "pyyaml>=6.0.5",
     "ruff",
 ]
 [tool.pytest.ini_options]

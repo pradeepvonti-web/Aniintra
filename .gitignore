@@ -13,3 +13,9 @@ __pycache__/
 .local/
 *.pdf
 next-env.d.ts
+
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+.databricks/

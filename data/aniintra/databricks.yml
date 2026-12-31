@@ -1,0 +1,22 @@
+bundle:
+  name: aniintra
+targets:
+  dev:
+    mode: development
+    default: true
+    resources:
+      jobs:
+        synthetic_smoke:
+          name: aniintra-synthetic-smoke
+          max_concurrent_runs: 1
+          timeout_seconds: 900
+          tags:
+            environment: dev
+            owner: data
+            purpose: synthetic
+          tasks:
+            - task_key: replay
+              timeout_seconds: 840
+              max_retries: 1
+              notebook_task:
+                notebook_path: ./src/smoke.py

@@ -22,3 +22,13 @@ def test_pg():
     client = TestClient(create_app(db), headers={"Authorization": "Bearer " + keys["A"]})
     assert client.get("/v1/pets/max-B/export").status_code == 404
     assert client.get("/v1/pets/max-A/export").status_code == 200
+    with db.begin() as c:
+        scope(c, "B")
+        assert not c.scalar(select(pets.c.id).where(pets.c.id == "max-A"))
+    from services.api.store import audit
+
+    with db.begin() as c:
+        scope(c, "A")
+        assert c.scalar(select(audit.c.id).where(audit.c.status == 404))
+        scope(c, "B")
+        assert not c.scalar(select(audit.c.id))

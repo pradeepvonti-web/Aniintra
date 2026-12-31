@@ -140,3 +140,21 @@ p[role="alert"] {
     max-width: 100%;
   }
 }
+.secondary {
+  background: #eaf0f6;
+  margin: 6px 8px 6px 0;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #2676c7;
+  outline-offset: 2px;
+}
+code {
+  overflow-wrap: anywhere;
+}
+[role="alert"] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

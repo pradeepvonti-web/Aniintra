@@ -21,7 +21,7 @@ check:
 	$(PY) -m scripts.contract --check
 	pnpm --filter @aniintra/web exec next typegen
 	pnpm --filter @aniintra/web check
-	$(PY) -m pytest -q tests/test_care.py tests/test_import.py
+	$(PY) -m pytest -q tests/test_care.py tests/test_import.py tests/test_family.py
 integration:
 	@test -n "$$DATABASE_URL" || { echo 'Set DATABASE_URL to a disposable PostgreSQL database named ani_ci'; exit 1; }
 	$(PY) -m pytest -q tests/test_pg.py
@@ -29,4 +29,14 @@ build:
 	pnpm --filter @aniintra/web build
 e2e: build
 	bash scripts/e2e.sh
-smoke: check e2e
+smoke: check data-test e2e
+
+.PHONY: data-test
+data-test:
+	.venv/bin/ruff check data
+	.venv/bin/ruff format --check data
+	$(PY) -m pytest -q tests/test_lake.py
+
+.PHONY: lake-demo
+lake-demo:
+	$(PY) -m data.aniintra.src.local
