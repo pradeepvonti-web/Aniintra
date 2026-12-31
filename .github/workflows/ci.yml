@@ -1,0 +1,32 @@
+name: Care platform CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: isolated-ci
+          POSTGRES_DB: ani_ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.15"
+      - run: npm install --global pnpm@11.25.0
+      - run: make bootstrap
+      - run: .venv/bin/playwright install --with-deps chromium
+      - run: make smoke
+      - name: PostgreSQL row isolation as a non-superuser
+        run: |
+          psql postgresql://postgres:isolated-ci@127.0.0.1/ani_ci -c "CREATE ROLE ani LOGIN PASSWORD 'fixture'; GRANT CREATE ON SCHEMA public TO ani;"
+          DATABASE_URL=postgresql+psycopg://ani:fixture@127.0.0.1/ani_ci make integration

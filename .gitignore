@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+*.db*
+*.sqlite*
+node_modules/
+.next/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+*.tsbuildinfo
+.local/
+*.pdf
+next-env.d.ts
