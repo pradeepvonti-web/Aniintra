@@ -20,3 +20,15 @@ targets:
               max_retries: 1
               notebook_task:
                 notebook_path: ./src/smoke.py
+  free:
+    mode: development
+    resources:
+      jobs:
+        free_lab:
+          name: aniintra-free-lab
+          max_concurrent_runs: 1
+          timeout_seconds: 900
+          tasks:
+            - task_key: synthetic_replay
+              notebook_task:
+                notebook_path: ./FreeEdition.ipynb

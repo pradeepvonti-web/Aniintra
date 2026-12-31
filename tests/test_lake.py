@@ -60,8 +60,27 @@ def test_infra():
     import yaml
 
     config = yaml.safe_load(Path("data/aniintra/databricks.yml").read_text())
-    assert list(config["targets"]) == ["dev"]
+    assert set(config["targets"]) == {"dev", "free"}
+    task = config["targets"]["free"]["resources"]["jobs"]["free_lab"]["tasks"][0]
+    assert set(task) == {"task_key", "notebook_task"}
+    assert task["notebook_task"]["notebook_path"] == "./FreeEdition.ipynb"
     job = config["targets"]["dev"]["resources"]["jobs"]["synthetic_smoke"]
     script = Path("data/aniintra") / job["tasks"][0]["notebook_task"]["notebook_path"]
     compile(script.read_text(), str(script), "exec")
     assert hcl2.loads(Path("infra/dev/main.tf").read_text())["resource"]
+
+
+def test_free():
+    from pathlib import Path
+
+    from scripts.free_notebook import notebook
+
+    saved = json.loads(Path("data/aniintra/FreeEdition.ipynb").read_text())
+    assert saved == notebook()
+    namespace = {}
+    for cell in saved["cells"]:
+        if cell["cell_type"] == "code":
+            code = compile("".join(cell["source"]), "free", "exec")
+            if cell["id"] != "managed":
+                exec(code, namespace)  # noqa: S102 - checked against trusted local generator
+    assert namespace["products"]["ops.quality"][0]["duplicates"] == 1
